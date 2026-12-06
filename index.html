@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AM PLUS - Aplikasi Pencatatan Penjualan & Buku Pelanggan</title>
     
-    <script src="https://script.google.com/macros/s/AKfycbyufzVX6kL9H6NYwGmBon4RsanMJOHYBFDOQ7T5v2R9SVilxmhUly2FczNAltL0ckqf-A/exec"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
@@ -92,8 +92,8 @@
                     </nav>
 
                     <div class="flex items-center gap-2">
-                        <button onclick="manualSync()" class="md:inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition shadow-sm" title="Tarik Data Terbaru"><i class="fa-solid fa-rotate"></i> <span class="hidden lg:inline">Sync</span></button>
-                        <span id="gasStatusBadge" class="hidden md:inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30"><span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Offline</span>
+                        <button onclick="manualSync()" class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition shadow-sm" title="Tarik Data Terbaru"><i class="fa-solid fa-rotate"></i> <span class="hidden lg:inline">Sync</span></button>
+                        <span id="gasStatusBadge" class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30"><span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Offline</span>
                         <div class="flex items-center gap-2 ml-2 pl-2 border-l border-slate-700">
                             <span id="displayActiveUser" class="text-xs font-bold text-brand-400 uppercase hidden sm:block">USER</span>
                             <button onclick="logout()" class="p-2 text-rose-400 hover:text-white hover:bg-rose-600 rounded-lg transition" title="Keluar"><i class="fa-solid fa-power-off"></i></button>
@@ -412,7 +412,6 @@
                     </button>
                 </div>
 
-                <!-- 1. LAPORAN PENJUALAN -->
                 <div id="lap-penjualan-content" class="space-y-4">
                     <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-5">
                         <div class="flex flex-col md:flex-row md:items-center justify-between border-b pb-3 border-slate-100 gap-3">
@@ -427,7 +426,6 @@
                             </div>
                         </div>
 
-                        <!-- Ringkasan Pendapatan & Penerimaan Uang (Tunai vs Non-Tunai) -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                             <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
                                 <span class="text-[10px] text-slate-500 font-bold uppercase block mb-1">Total Nominal Penjualan</span>
@@ -451,7 +449,6 @@
                             </div>
                         </div>
 
-                        <!-- Ringkasan Modal, Pengeluaran & Keuntungan -->
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
                                 <span class="text-[11px] text-slate-500 font-bold uppercase">Total Modal (Harga Beli)</span>
@@ -467,7 +464,6 @@
                             </div>
                         </div>
 
-                        <!-- Rekap Penjualan Barang Per Kategori -->
                         <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
                             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
                                 <i class="fa-solid fa-layer-group text-brand-600"></i> Rekapitulasi Penjualan Barang Per Kategori
@@ -488,7 +484,6 @@
                             </div>
                         </div>
 
-                        <!-- Rincian Transaksi Penjualan -->
                         <div class="space-y-2">
                             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Rincian Item Terjual</h3>
                             <div class="overflow-x-auto rounded-xl border border-slate-200">
@@ -514,7 +509,6 @@
                     </div>
                 </div>
 
-                <!-- 2. LAPORAN PEMBELIAN -->
                 <div id="lap-pembelian-content" class="hidden space-y-4">
                     <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-5">
                         <div class="flex flex-col md:flex-row md:items-center justify-between border-b pb-3 border-slate-100 gap-3">
@@ -551,7 +545,6 @@
                             </div>
                         </div>
 
-                        <!-- Rekap Pembelian Per Kategori -->
                         <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
                             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Ringkasan Pembelian Per Kategori</h3>
                             <div id="lapBeliRekapKategori" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
@@ -582,7 +575,6 @@
                     </div>
                 </div>
 
-                <!-- 3. LAPORAN PENGELUARAN -->
                 <div id="lap-pengeluaran-content" class="hidden space-y-4">
                     <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
                         <div class="flex flex-col md:flex-row md:items-center justify-between border-b pb-3 border-slate-100 gap-3">
@@ -624,7 +616,6 @@
                     </div>
                 </div>
 
-                <!-- 4. LAPORAN STOK -->
                 <div id="lap-stok-content" class="hidden space-y-4">
                     <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-5">
                         <div class="flex flex-col md:flex-row md:items-center justify-between border-b pb-3 border-slate-100 gap-3">
@@ -642,7 +633,6 @@
                             </div>
                         </div>
 
-                        <!-- Rekap Stok Per Kategori -->
                         <div class="overflow-x-auto rounded-xl border border-slate-200">
                             <table class="w-full text-left text-xs whitespace-nowrap">
                                 <thead class="bg-slate-50 text-slate-700 border-b border-slate-200">
@@ -669,7 +659,6 @@
                             </table>
                         </div>
 
-                        <!-- Riwayat Mutasi Stok pada Tanggal Dipilih -->
                         <div class="space-y-2 pt-2">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Rincian Mutasi Stok (Pembelian Masuk & Penjualan Keluar)</h3>
@@ -697,7 +686,6 @@
                     </div>
                 </div>
 
-                <!-- 5. LAPORAN PELANGGAN BELUM BAYAR -->
                 <div id="lap-piutang-content" class="hidden space-y-4">
                     <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
                         <div class="flex flex-col md:flex-row md:items-center justify-between border-b pb-3 border-slate-100 gap-3">
@@ -861,8 +849,7 @@
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <script>
-        // TEMPEL URL WEB APP (/exec) GOOGLE APPS SCRIPT ANDA DI SINI:
-        const GAS_API_URL = "TEMPEL_URL_WEB_APP_EXEC_ANDA_DI_SINI";
+        const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyufzVX6kL9H6NYwGmBon4RsanMJOHYBFDOQ7T5v2R9SVilxmhUly2FczNAltL0ckqf-A/exec";
 
         let currentUser = null;
         let lastSyncTime = 0;
@@ -1061,17 +1048,28 @@
             document.getElementById('currentDateDisplay').innerText = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
         }
 
+        function setBadgeStatus(status) {
+            const badge = document.getElementById('gasStatusBadge');
+            if (!badge) return;
+            if (status === 'syncing') {
+                badge.innerHTML = `<i class="fa-solid fa-arrows-rotate fa-spin"></i> Sinkronisasi...`;
+                badge.className = "inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30";
+            } else if (status === 'online') {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Online`;
+                badge.className = "inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+            } else {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span> Offline`;
+                badge.className = "inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30";
+            }
+        }
+
         function loadInitialData(isManualSync = false) {
             loadFromLocalFallback();
 
             const isApiReady = GAS_API_URL && GAS_API_URL.startsWith("https://script.google.com/");
-            const badge = document.getElementById('gasStatusBadge');
 
             if (isApiReady) {
-                if (badge) {
-                    badge.innerHTML = `<i class="fa-solid fa-arrows-rotate fa-spin"></i> Sinkronisasi...`;
-                    badge.className = "hidden md:inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300";
-                }
+                setBadgeStatus('syncing');
 
                 fetch(`${GAS_API_URL}?action=load&t=${Date.now()}`, { method: 'GET', redirect: 'follow' })
                     .then(res => res.json())
@@ -1085,28 +1083,23 @@
                             checkDefaultState();
                             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
                             lastSyncTime = result.lastUpdate || Date.now();
-
-                            if (badge) {
-                                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Online`;
-                                badge.className = "hidden md:inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
-                            }
+                            setBadgeStatus('online');
 
                             if (currentUser) {
                                 renderAll();
                                 if (isManualSync) showToast("Data terbaru berhasil disinkronkan", "success");
                             }
-                            startAutoSync();
                         } else {
                             throw new Error("Respons server tidak valid");
                         }
                     })
                     .catch(err => {
                         console.error("Sync error:", err);
-                        if (badge) {
-                            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span> Offline`;
-                            badge.className = "hidden md:inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300";
-                        }
+                        setBadgeStatus('offline');
                         if (isManualSync) showToast("Gagal menarik data. Anda offline.", "error");
+                    })
+                    .finally(() => {
+                        startAutoSync();
                     });
             } else {
                 if (isManualSync) showToast("URL Web App belum diatur (Mode Offline).", "info");
@@ -1162,7 +1155,6 @@
             localStorage.setItem(STORAGE_KEY, stateStr);
 
             const isApiReady = GAS_API_URL && GAS_API_URL.startsWith("https://script.google.com/");
-            const badge = document.getElementById('gasStatusBadge');
 
             if (isApiReady) {
                 fetch(GAS_API_URL, {
@@ -1175,20 +1167,14 @@
                 .then(result => {
                     if (result && result.status === 'ok') {
                         lastSyncTime = result.lastUpdate || Date.now();
-                        if (badge) {
-                            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Online`;
-                            badge.className = "hidden md:inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
-                        }
+                        setBadgeStatus('online');
                     } else {
                         throw new Error(result.message || "Gagal simpan");
                     }
                 })
                 .catch(err => {
                     console.error("Save error:", err);
-                    if (badge) {
-                        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span> Offline`;
-                        badge.className = "hidden md:inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300";
-                    }
+                    setBadgeStatus('offline');
                     showToast("Gagal save ke server, disimpan lokal.", "error");
                 });
             }
@@ -1205,11 +1191,16 @@
                     fetch(`${GAS_API_URL}?action=check&t=${Date.now()}`, { method: 'GET', redirect: 'follow' })
                         .then(res => res.json())
                         .then(result => {
-                            if (result && result.lastUpdate && result.lastUpdate > lastSyncTime + 2000) {
-                                loadInitialData(true);
+                            if (result && result.status === 'ok') {
+                                setBadgeStatus('online');
+                                if (result.lastUpdate && result.lastUpdate > lastSyncTime + 2000) {
+                                    loadInitialData(true);
+                                }
                             }
                         })
-                        .catch(() => {});
+                        .catch(() => {
+                            setBadgeStatus('offline');
+                        });
                 }
             }, 60000);
         }
@@ -1568,9 +1559,6 @@
             document.getElementById('totalPengeluaranDisplay').innerText = formatRupiah(total);
         }
 
-        // ==========================================
-        // 1. LAPORAN PENJUALAN (LENGKAP PER KATEGORI & TUNAI/NON-TUNAI)
-        // ==========================================
         function renderLaporanPenjualan() {
             const startDate = document.getElementById('lapPenjualanStart').value;
             const endDate = document.getElementById('lapPenjualanEnd').value;
@@ -1800,9 +1788,6 @@
             printWindow.document.close();
         }
 
-        // ==========================================
-        // 2. LAPORAN PEMBELIAN (TARIK DARI RIWAYAT PEMBELIAN LENGKAP)
-        // ==========================================
         function renderLaporanPembelian() {
             const start = document.getElementById('lapPembelianStart').value;
             const end = document.getElementById('lapPembelianEnd').value;
@@ -1950,9 +1935,6 @@
             printWindow.document.close();
         }
 
-        // ==========================================
-        // 3. LAPORAN PENGELUARAN
-        // ==========================================
         function renderLaporanPengeluaran() {
             const start = document.getElementById('lapPengStart').value;
             const end = document.getElementById('lapPengEnd').value;
@@ -2043,9 +2025,6 @@
             printWindow.document.close();
         }
 
-        // ==========================================
-        // 4. LAPORAN STOK (PEMBELIAN - PENJUALAN PER KATEGORI & TANGGAL)
-        // ==========================================
         function setStokHariIni() {
             const today = new Date().toISOString().split('T')[0];
             document.getElementById('lapStokStart').value = today;
@@ -2260,9 +2239,6 @@
             printWindow.document.close();
         }
 
-        // ==========================================
-        // 5. LAPORAN PELANGGAN BELUM BAYAR
-        // ==========================================
         function renderLaporanBelumBayar() {
             const start = document.getElementById('lapPiutangStart').value;
             const end = document.getElementById('lapPiutangEnd').value;
@@ -2363,9 +2339,6 @@
             printWindow.document.close();
         }
 
-        // ==========================================
-        // KELOLA HARGA BELI, AKUN, PIUTANG, PEMBELIAN, BUKU PT
-        // ==========================================
         function renderListHargaBeli() {
             const filterTgl = document.getElementById('filterHargaBeliTgl').value;
             let list = state.hargaBeli || [];
