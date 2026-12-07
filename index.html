@@ -294,7 +294,7 @@
 
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-4">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b pb-4 border-slate-100">
-                        <div><h2 class="text-base font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-address-book text-brand-600"></i> Buku Rekapitulasi Pelanggan</h2><p class="text-xs text-slate-500">Pencatatan mutasi pembayaran & akumulasi saldo pelanggan</p></div>
+                        <div><h2 class="text-base font-bold text-slate-900">Buku Rekapitulasi Pelanggan</h2><p class="text-xs text-slate-500">Pencatatan mutasi pembayaran & akumulasi saldo pelanggan</p></div>
                         <div class="flex flex-wrap items-center gap-2">
                             <input list="listFilterBukuPelanggan" id="filterBukuPelanggan" onchange="renderBukuPelangganTable()" oninput="renderBukuPelangganTable()" placeholder="Ketik/Pilih Semua Pelanggan..." class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-semibold outline-none focus:ring-2 focus:ring-brand-500 w-full sm:w-56">
                             <datalist id="listFilterBukuPelanggan"></datalist>
@@ -691,7 +691,7 @@
                         <div class="flex flex-col md:flex-row md:items-center justify-between border-b pb-3 border-slate-100 gap-3">
                             <h2 class="text-base font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-hand-holding-dollar text-amber-600"></i> Laporan Pelanggan Belum Bayar</h2>
                             <div class="flex flex-wrap items-center gap-2">
-                                <input type="text" id="lapPiutangSearch" placeholder="Cari pelanggan..." class="px-3 py-2 text-xs rounded-lg border border-slate-300 outline-none w-32 sm:w-48">
+                                <input type="text" id="lapPiutangSearch" oninput="renderLaporanBelumBayar()" placeholder="Cari pelanggan..." class="px-3 py-2 text-xs rounded-lg border border-slate-300 outline-none w-32 sm:w-48">
                                 <input type="date" id="lapPiutangStart" class="px-3 py-2 text-xs rounded-lg border border-slate-300 outline-none">
                                 <span class="text-xs font-semibold text-slate-500">s/d</span>
                                 <input type="date" id="lapPiutangEnd" class="px-3 py-2 text-xs rounded-lg border border-slate-300 outline-none">
@@ -700,8 +700,23 @@
                             </div>
                         </div>
 
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                <span class="text-[10px] text-slate-500 font-bold uppercase block mb-1">Total Tagihan (Periode Dipilih)</span>
+                                <div class="text-lg font-extrabold text-slate-800" id="lapPiutangTotalTagihan">Rp 0</div>
+                            </div>
+                            <div class="bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-200">
+                                <span class="text-[10px] text-emerald-700 font-bold uppercase block mb-1">Total Dibayar (Periode Dipilih)</span>
+                                <div class="text-lg font-extrabold text-emerald-700" id="lapPiutangTotalBayar">Rp 0</div>
+                            </div>
+                            <div class="bg-rose-50/70 p-3.5 rounded-xl border border-rose-200">
+                                <span class="text-[10px] text-rose-700 font-bold uppercase block mb-1">Total Belum Bayar (Periode Dipilih)</span>
+                                <div class="text-lg font-extrabold text-rose-600" id="lapPiutangTotalSisa">Rp 0</div>
+                            </div>
+                        </div>
+
                         <div class="flex items-center gap-2 bg-amber-50 p-3 rounded-lg border border-amber-200 text-xs text-amber-800">
-                            <i class="fa-solid fa-circle-info"></i> Menampilkan pelanggan yang masih memiliki sisa piutang, beserta detail transaksi terakhir mereka pada rentang tanggal yang dipilih.
+                            <i class="fa-solid fa-circle-info"></i> Menghitung total akumulasi belum bayar (Total Tagihan dikurangi Total Bayar) khusus dari seluruh transaksi pelanggan pada rentang tanggal yang dipilih.
                         </div>
 
                         <div class="overflow-x-auto rounded-xl border border-slate-200">
@@ -710,9 +725,11 @@
                                     <tr>
                                         <th class="p-3 font-semibold text-center w-10">No</th>
                                         <th class="p-3 font-semibold">Nama Pelanggan</th>
-                                        <th class="p-3 font-semibold">Tgl Transaksi Terakhir</th>
-                                        <th class="p-3 font-semibold">Rincian Transaksi Terakhir</th>
-                                        <th class="p-3 font-semibold text-right">Total Akumulasi Piutang</th>
+                                        <th class="p-3 font-semibold text-center">Jml Trx</th>
+                                        <th class="p-3 font-semibold">Rincian Transaksi (Rentang Tanggal)</th>
+                                        <th class="p-3 font-semibold text-right">Total Tagihan</th>
+                                        <th class="p-3 font-semibold text-right">Total Dibayar</th>
+                                        <th class="p-3 font-semibold text-right bg-rose-50/60 text-rose-700">Total Belum Bayar</th>
                                     </tr>
                                 </thead>
                                 <tbody id="lapPiutangBody" class="divide-y divide-slate-100 text-slate-700"></tbody>
@@ -883,19 +900,15 @@
 
         function handleLogin(e) {
             e.preventDefault();
-            const user = document.getElementById('loginUsername').value.trim();
-            const pass = document.getElementById('loginPassword').value.trim();
+            const user = document.getElementById('loginUsername').value;
+            const pass = document.getElementById('loginPassword').value;
             
             const validUser = (state.users || []).find(u => u.username === user && u.password === pass);
             
             if (validUser) {
                 currentUser = validUser;
                 document.getElementById('loginScreen').classList.add('hidden');
-                
-                const appEl = document.getElementById('appContainer');
-                appEl.classList.remove('hidden');
-                appEl.style.display = 'flex';
-                
+                document.getElementById('appContainer').classList.remove('hidden');
                 document.getElementById('displayActiveUser').innerText = validUser.username;
                 
                 applyRolePermissions();
@@ -904,7 +917,7 @@
                 try {
                     if(currentUser.role === 'supir') switchTab('pelanggan');
                     else switchTab('penjualan');
-                } catch(err) { console.error("Tab switch err", err); }
+                } catch(e) { console.error("Tab switch err", e); }
                 
                 showToast(`Selamat datang, ${currentUser.username}!`, "success");
             } else {
@@ -922,9 +935,7 @@
         function logout() {
             currentUser = null;
             document.getElementById('loginScreen').classList.remove('hidden');
-            const appEl = document.getElementById('appContainer');
-            appEl.classList.add('hidden');
-            appEl.style.display = '';
+            document.getElementById('appContainer').classList.add('hidden');
             document.getElementById('loginPassword').value = '';
         }
         
@@ -962,8 +973,6 @@
                     if(document.getElementById(`nav-${t}`)) document.getElementById(`nav-${t}`).classList.add('hidden');
                     if(document.getElementById(`mobile-nav-${t}`)) document.getElementById(`mobile-nav-${t}`).classList.add('hidden');
                 });
-                if(document.getElementById('nav-pelanggan')) document.getElementById('nav-pelanggan').classList.remove('hidden');
-                if(document.getElementById('mobile-nav-pelanggan')) document.getElementById('mobile-nav-pelanggan').classList.remove('hidden');
             }
         }
 
@@ -1071,20 +1080,6 @@
             }
         }
 
-        function sanitizeServerData(serverData) {
-            if (!serverData || typeof serverData !== 'object') return;
-            const arrayKeys = [
-                'users', 'pelanggan', 'kategori', 'jenisBayar', 'ptList',
-                'penjualan', 'pembelian', 'piutangManual', 'kategoriPengeluaran',
-                'pengeluaran', 'hargaBeli'
-            ];
-            arrayKeys.forEach(key => {
-                if (Array.isArray(serverData[key])) {
-                    state[key] = serverData[key];
-                }
-            });
-        }
-
         function loadInitialData(isManualSync = false) {
             loadFromLocalFallback();
 
@@ -1098,7 +1093,9 @@
                     .then(result => {
                         if (result && result.status === 'ok') {
                             if (result.data) {
-                                sanitizeServerData(result.data);
+                                const localCart = [...(state.cart || [])];
+                                Object.assign(state, result.data);
+                                state.cart = localCart;
                             }
                             checkDefaultState();
                             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1131,20 +1128,20 @@
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
-                    sanitizeServerData(parsed);
+                    Object.assign(state, parsed);
                 } catch (err) {}
             }
             checkDefaultState();
         }
 
         function checkDefaultState() {
-            if (!Array.isArray(state.users) || state.users.length === 0) state.users = [
+            if (!state.users || state.users.length === 0) state.users = [
                 { id: 1, username: 'admin', password: 'admin', role: 'admin' }, 
                 { id: 2, username: 'kasir', password: '123456', role: 'kasir' },
                 { id: 3, username: 'supir', password: '123', role: 'supir' }
             ];
-            if (!Array.isArray(state.pelanggan) || state.pelanggan.length === 0) state.pelanggan = [{ id: 1, nama: 'Umum / Cash', hp: '-', alamat: '-' }];
-            if (!Array.isArray(state.kategori) || state.kategori.length === 0) state.kategori = [
+            if (!state.pelanggan || state.pelanggan.length === 0) state.pelanggan = [{ id: 1, nama: 'Umum / Cash', hp: '-', alamat: '-' }];
+            if (!state.kategori || state.kategori.length === 0) state.kategori = [
                 { id: 1, nama: 'Ayam Broiler' },
                 { id: 2, nama: 'Ayam Merah' },
                 { id: 3, nama: 'Ayam Pejantan' },
@@ -1152,21 +1149,21 @@
                 { id: 5, nama: 'Telur' },
                 { id: 6, nama: 'Pakan' }
             ];
-            if (!Array.isArray(state.jenisBayar) || state.jenisBayar.length === 0) state.jenisBayar = [
+            if (!state.jenisBayar || state.jenisBayar.length === 0) state.jenisBayar = [
                 { id: 1, nama: 'Tunai / Cash' }, 
                 { id: 2, nama: 'BCA' },
                 { id: 3, nama: 'BRI' },
                 { id: 4, nama: 'BNI' }
             ];
-            if (!Array.isArray(state.ptList) || state.ptList.length === 0) state.ptList = [{ id: 1, nama: 'PT Pakan' }];
-            if (!Array.isArray(state.kategoriPengeluaran) || state.kategoriPengeluaran.length === 0) state.kategoriPengeluaran = [{ id: 1, nama: 'Operasional Harian' }, { id: 2, nama: 'Gaji Karyawan' }];
+            if (!state.ptList || state.ptList.length === 0) state.ptList = [{ id: 1, nama: 'PT Pakan' }];
+            if (!state.kategoriPengeluaran || state.kategoriPengeluaran.length === 0) state.kategoriPengeluaran = [{ id: 1, nama: 'Operasional Harian' }, { id: 2, nama: 'Gaji Karyawan' }];
             
-            if (!Array.isArray(state.penjualan)) state.penjualan = [];
-            if (!Array.isArray(state.pengeluaran)) state.pengeluaran = [];
-            if (!Array.isArray(state.pembelian)) state.pembelian = [];
-            if (!Array.isArray(state.cart)) state.cart = [];
-            if (!Array.isArray(state.piutangManual)) state.piutangManual = [];
-            if (!Array.isArray(state.hargaBeli)) state.hargaBeli = [];
+            if (!state.penjualan) state.penjualan = [];
+            if (!state.pengeluaran) state.pengeluaran = [];
+            if (!state.pembelian) state.pembelian = [];
+            if (!state.cart) state.cart = [];
+            if (!state.piutangManual) state.piutangManual = [];
+            if (!state.hargaBeli) state.hargaBeli = [];
         }
 
         function saveState() {
@@ -2264,8 +2261,7 @@
             const end = document.getElementById('lapPiutangEnd').value;
             const search = document.getElementById('lapPiutangSearch').value.toLowerCase();
 
-            let saldoMap = {};
-            let lastTrxMap = {};
+            let customerMap = {};
             let combined = [];
 
             (state.penjualan || []).forEach(trx => { if(!trx.isNotaOnly) combined.push({...trx, type: 'penjualan'}); });
@@ -2274,59 +2270,113 @@
             combined.sort((a,b) => new Date(a.tanggal) - new Date(b.tanggal));
             
             combined.forEach(trx => {
-                if (end && trx.tanggal > end) return; 
+                if (start && trx.tanggal < start) return;
+                if (end && trx.tanggal > end) return;
                 
-                if (!saldoMap[trx.pelanggan]) saldoMap[trx.pelanggan] = 0;
+                const nama = (trx.pelanggan || 'Umum').trim();
+                if (!customerMap[nama]) {
+                    customerMap[nama] = {
+                        pelanggan: nama,
+                        totalTagihan: 0,
+                        totalBayar: 0,
+                        trxList: []
+                    };
+                }
                 
                 if (trx.type === 'penjualan') {
-                    saldoMap[trx.pelanggan] += ((trx.totalBelanja||0) - (trx.jumlahBayar||0));
+                    const tagihan = parseFloat(trx.totalBelanja) || 0;
+                    const bayar = parseFloat(trx.jumlahBayar) || 0;
+                    const sisaTrx = tagihan - bayar;
+                    customerMap[nama].totalTagihan += tagihan;
+                    customerMap[nama].totalBayar += bayar;
+                    
+                    const itemStr = (trx.items || []).map(it => `${it.kategori} (${it.banyak}e/${it.berat}kg)`).join(', ') || 'Pembayaran Piutang';
+                    customerMap[nama].trxList.push({
+                        tanggal: trx.tanggal,
+                        rincian: itemStr,
+                        tagihan: tagihan,
+                        bayar: bayar,
+                        sisa: sisaTrx
+                    });
                 } else {
-                    saldoMap[trx.pelanggan] += (trx.jumlahPiutang||0);
-                }
-
-                if ((!start || trx.tanggal >= start) && (!end || trx.tanggal <= end)) {
-                    lastTrxMap[trx.pelanggan] = trx;
+                    const tagihan = parseFloat(trx.jumlahPiutang) || 0;
+                    customerMap[nama].totalTagihan += tagihan;
+                    customerMap[nama].trxList.push({
+                        tanggal: trx.tanggal,
+                        rincian: `[Piutang Manual] ${trx.keterangan || '-'}`,
+                        tagihan: tagihan,
+                        bayar: 0,
+                        sisa: tagihan
+                    });
                 }
             });
 
             let reportData = [];
-            Object.keys(saldoMap).forEach(pelanggan => {
-                if (saldoMap[pelanggan] > 0 && lastTrxMap[pelanggan]) {
-                    if (!search || pelanggan.toLowerCase().includes(search)) {
+            let grandTagihan = 0, grandBayar = 0, grandSisa = 0;
+
+            Object.values(customerMap).forEach(cust => {
+                const sisaPeriode = cust.totalTagihan - cust.totalBayar;
+                if (sisaPeriode > 0) {
+                    if (!search || cust.pelanggan.toLowerCase().includes(search)) {
                         reportData.push({
-                            pelanggan: pelanggan,
-                            sisa: saldoMap[pelanggan],
-                            lastTrx: lastTrxMap[pelanggan]
+                            ...cust,
+                            sisaPeriode: sisaPeriode
                         });
+                        grandTagihan += cust.totalTagihan;
+                        grandBayar += cust.totalBayar;
+                        grandSisa += sisaPeriode;
                     }
                 }
             });
 
+            reportData.sort((a, b) => b.sisaPeriode - a.sisaPeriode);
+
+            if (document.getElementById('lapPiutangTotalTagihan')) document.getElementById('lapPiutangTotalTagihan').innerText = formatRupiah(grandTagihan);
+            if (document.getElementById('lapPiutangTotalBayar')) document.getElementById('lapPiutangTotalBayar').innerText = formatRupiah(grandBayar);
+            if (document.getElementById('lapPiutangTotalSisa')) document.getElementById('lapPiutangTotalSisa').innerText = formatRupiah(grandSisa);
+
             const tbody = document.getElementById('lapPiutangBody');
-            if (reportData.length === 0) tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400 italic">Tidak ada pelanggan dengan sisa piutang di rentang ini.</td></tr>`;
-            else tbody.innerHTML = reportData.map((d, i) => {
-                let rincian = '-';
-                if(d.lastTrx.type === 'penjualan') {
-                    rincian = (d.lastTrx.items || []).map(it => `${it.kategori} (${it.banyak}e/${it.berat}kg)`).join(', ') || 'Pembayaran Piutang';
-                } else {
-                    rincian = `[Piutang Manual] ${d.lastTrx.keterangan || ''}`;
-                }
-                
-                return `
-                <tr class="hover:bg-slate-50 border-b border-slate-100">
-                    <td class="p-3 text-center text-slate-400">${i+1}</td>
-                    <td class="p-3 font-bold text-slate-800"><i class="fa-solid fa-user text-slate-400 mr-1"></i> ${d.pelanggan}</td>
-                    <td class="p-3"><i class="fa-regular fa-calendar text-slate-400 mr-1"></i> ${d.lastTrx.tanggal}</td>
-                    <td class="p-3 text-xs text-slate-600">${rincian}</td>
-                    <td class="p-3 text-right font-mono font-extrabold text-rose-600">${formatRupiah(d.sisa)}</td>
-                </tr>
+            if (reportData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400 italic">Tidak ada pelanggan yang belum bayar pada rentang tanggal ini.</td></tr>`;
+            } else {
+                const rowsHtml = reportData.map((d, i) => {
+                    const rincianHtml = d.trxList.map(t => {
+                        const statusNote = t.tagihan === 0 && t.bayar > 0 
+                            ? `<span class="text-emerald-600 font-semibold">(Bayar ${formatRupiah(t.bayar)})</span>`
+                            : `<span class="text-slate-500">(Tagihan ${formatRupiah(t.tagihan)} | Bayar ${formatRupiah(t.bayar)})</span>`;
+                        return `<div class="leading-snug py-0.5 border-b border-slate-100 last:border-0"><b>${t.tanggal}:</b> ${t.rincian} ${statusNote}</div>`;
+                    }).join('');
+                    
+                    return `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100 align-top">
+                        <td class="p-3 text-center text-slate-400">${i+1}</td>
+                        <td class="p-3 font-bold text-slate-800"><i class="fa-solid fa-user text-slate-400 mr-1"></i> ${d.pelanggan}</td>
+                        <td class="p-3 text-center"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-bold text-[10px]">${d.trxList.length}x Trx</span></td>
+                        <td class="p-3 text-[11px] text-slate-700 whitespace-normal min-w-[260px]">${rincianHtml}</td>
+                        <td class="p-3 text-right font-mono text-slate-700">${formatRupiah(d.totalTagihan)}</td>
+                        <td class="p-3 text-right font-mono text-emerald-600 font-semibold">${formatRupiah(d.totalBayar)}</td>
+                        <td class="p-3 text-right font-mono font-extrabold text-rose-600 bg-rose-50/30">${formatRupiah(d.sisaPeriode)}</td>
+                    </tr>
+                    `;
+                }).join('');
+
+                tbody.innerHTML = rowsHtml + `
+                    <tr class="bg-slate-100 font-bold border-t-2 border-slate-300">
+                        <td colspan="4" class="p-3 text-right uppercase text-[11px] text-slate-700">Total Keseluruhan (Periode Dipilih)</td>
+                        <td class="p-3 text-right font-mono text-slate-800">${formatRupiah(grandTagihan)}</td>
+                        <td class="p-3 text-right font-mono text-emerald-700">${formatRupiah(grandBayar)}</td>
+                        <td class="p-3 text-right font-mono font-extrabold text-rose-600 bg-rose-50">${formatRupiah(grandSisa)}</td>
+                    </tr>
                 `;
-            }).join('');
+            }
         }
 
         function printLaporanBelumBayar() {
             const start = document.getElementById('lapPiutangStart').value;
             const end = document.getElementById('lapPiutangEnd').value;
+            const totTagihan = document.getElementById('lapPiutangTotalTagihan').innerText;
+            const totBayar = document.getElementById('lapPiutangTotalBayar').innerText;
+            const totSisa = document.getElementById('lapPiutangTotalSisa').innerText;
             const tbodyHtml = document.getElementById('lapPiutangBody').innerHTML;
 
             if (!tbodyHtml || tbodyHtml.includes('Tidak ada pelanggan')) return showToast("Tidak ada data untuk dicetak!", "error");
@@ -2342,15 +2392,24 @@
                 <style>
                     body { font-family: Arial, sans-serif; padding: 20px; color: #333; }
                     h2 { text-align: center; margin-bottom: 5px; }
-                    p.date { text-align: center; margin-top: 0; color: #666; margin-bottom: 20px; font-size: 14px; }
-                    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
-                    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-                    th { background-color: #f8fafc; text-align: center; font-weight: bold; }
-                    .text-right { text-align: right; } .text-center { text-align: center; } .text-rose-600 { color: #e11d48; }
+                    p.date { text-align: center; margin-top: 0; color: #666; margin-bottom: 16px; font-size: 13px; }
+                    .summary { display: flex; gap: 10px; margin-bottom: 16px; }
+                    .box { flex: 1; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; background: #f8fafc; text-align: center; font-size: 11px; }
+                    .box strong { display: block; font-size: 14px; margin-top: 4px; color: #0f172a; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; }
+                    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+                    th { background-color: #f1f5f9; text-align: center; font-weight: bold; }
+                    .text-right { text-align: right; } .text-center { text-align: center; } .text-rose-600 { color: #e11d48; } .text-emerald-600, .text-emerald-700 { color: #059669; }
                     @media print { body { padding: 0; } }
                 </style></head><body>
-                <h2>Laporan Pelanggan Belum Bayar (Sisa Piutang)</h2><p class="date">Filter Transaksi Terakhir: ${dateText}</p>
-                <table><thead><tr><th>No</th><th>Nama Pelanggan</th><th>Tgl Transaksi Terakhir</th><th>Rincian Transaksi Terakhir</th><th style="text-align:right;">Total Sisa Piutang</th></tr></thead><tbody>
+                <h2>LAPORAN PELANGGAN BELUM BAYAR - AM PLUS</h2>
+                <p class="date">Periode Transaksi: ${dateText}</p>
+                <div class="summary">
+                    <div class="box">Total Tagihan (Periode)<br><strong>${totTagihan}</strong></div>
+                    <div class="box">Total Dibayar (Periode)<br><strong>${totBayar}</strong></div>
+                    <div class="box">Total Belum Bayar (Periode)<br><strong style="color:#e11d48;">${totSisa}</strong></div>
+                </div>
+                <table><thead><tr><th>No</th><th>Nama Pelanggan</th><th>Jml Trx</th><th>Rincian Transaksi</th><th style="text-align:right;">Total Tagihan</th><th style="text-align:right;">Total Dibayar</th><th style="text-align:right;">Total Belum Bayar</th></tr></thead><tbody>
                     ${tbodyHtml.replace(/<i class="[^"]*"><\/i>/g, '')}
                 </tbody></table>
                 <script>window.onload=function(){setTimeout(function(){window.print();window.close();},300);}<\/script>
