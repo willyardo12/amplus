@@ -2270,16 +2270,24 @@
             combined.sort((a,b) => new Date(a.tanggal) - new Date(b.tanggal));
             
             combined.forEach(trx => {
-                if (start && trx.tanggal < start) return;
-                if (end && trx.tanggal > end) return;
+                const tglTrx = (trx.tanggal || '').slice(0, 10);
+                if (start && tglTrx < start) return;
+                if (end && tglTrx > end) return;
                 
                 const nama = (trx.pelanggan || 'Umum').trim();
-                if (!customerMap[nama]) {
-                    customerMap[nama] = {
+                const key = nama.toLowerCase();
+                if (!customerMap[key]) {
+                    customerMap[key] = {
                         pelanggan: nama,
-                        totalTagihan: 0,
-                        totalBayar: 0,
+                        dailyMap: {},
                         trxList: []
+                    };
+                }
+                if (!customerMap[key].dailyMap[tglTrx]) {
+                    customerMap[key].dailyMap[tglTrx] = {
+                        tanggal: tglTrx,
+                        tagihan: 0,
+                        bayar: 0
                     };
                 }
                 
@@ -2287,12 +2295,12 @@
                     const tagihan = parseFloat(trx.totalBelanja) || 0;
                     const bayar = parseFloat(trx.jumlahBayar) || 0;
                     const sisaTrx = tagihan - bayar;
-                    customerMap[nama].totalTagihan += tagihan;
-                    customerMap[nama].totalBayar += bayar;
+                    customerMap[key].dailyMap[tglTrx].tagihan += tagihan;
+                    customerMap[key].dailyMap[tglTrx].bayar += bayar;
                     
                     const itemStr = (trx.items || []).map(it => `${it.kategori} (${it.banyak}e/${it.berat}kg)`).join(', ') || 'Pembayaran Piutang';
-                    customerMap[nama].trxList.push({
-                        tanggal: trx.tanggal,
+                    customerMap[key].trxList.push({
+                        tanggal: tglTrx,
                         rincian: itemStr,
                         tagihan: tagihan,
                         bayar: bayar,
@@ -2300,9 +2308,9 @@
                     });
                 } else {
                     const tagihan = parseFloat(trx.jumlahPiutang) || 0;
-                    customerMap[nama].totalTagihan += tagihan;
-                    customerMap[nama].trxList.push({
-                        tanggal: trx.tanggal,
+                    customerMap[key].dailyMap[tglTrx].tagihan += tagihan;
+                    customerMap[key].trxList.push({
+                        tanggal: tglTrx,
                         rincian: `[Piutang Manual] ${trx.keterangan || '-'}`,
                         tagihan: tagihan,
                         bayar: 0,
@@ -2315,16 +2323,37 @@
             let grandTagihan = 0, grandBayar = 0, grandSisa = 0;
 
             Object.values(customerMap).forEach(cust => {
-                const sisaPeriode = cust.totalTagihan - cust.totalBayar;
-                if (sisaPeriode > 0) {
+                const dailyEntries = Object.values(cust.dailyMap).sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+                let totalTagihanHarian = 0;
+                let totalBayarHarian = 0;
+                let totalAkumulasiPiutangHarian = 0;
+
+                const dailyBreakdown = dailyEntries.map(day => {
+                    const piutangHariIni = Math.max(0, day.tagihan - day.bayar);
+                    totalTagihanHarian += day.tagihan;
+                    totalBayarHarian += day.bayar;
+                    totalAkumulasiPiutangHarian += piutangHariIni;
+                    return {
+                        tanggal: day.tanggal,
+                        tagihan: day.tagihan,
+                        bayar: day.bayar,
+                        piutangHari: piutangHariIni
+                    };
+                });
+
+                if (totalAkumulasiPiutangHarian > 0) {
                     if (!search || cust.pelanggan.toLowerCase().includes(search)) {
                         reportData.push({
-                            ...cust,
-                            sisaPeriode: sisaPeriode
+                            pelanggan: cust.pelanggan,
+                            totalTagihan: totalTagihanHarian,
+                            totalBayar: totalBayarHarian,
+                            sisaPeriode: totalAkumulasiPiutangHarian,
+                            dailyBreakdown: dailyBreakdown,
+                            trxList: cust.trxList
                         });
-                        grandTagihan += cust.totalTagihan;
-                        grandBayar += cust.totalBayar;
-                        grandSisa += sisaPeriode;
+                        grandTagihan += totalTagihanHarian;
+                        grandBayar += totalBayarHarian;
+                        grandSisa += totalAkumulasiPiutangHarian;
                     }
                 }
             });
@@ -2340,6 +2369,11 @@
                 tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400 italic">Tidak ada pelanggan yang belum bayar pada rentang tanggal ini.</td></tr>`;
             } else {
                 const rowsHtml = reportData.map((d, i) => {
+                    const harianListHtml = d.dailyBreakdown
+                        .filter(day => day.piutangHari > 0)
+                        .map(day => `<span class="inline-block bg-rose-50 text-rose-700 border border-rose-200 rounded px-1.5 py-0.5 text-[10px] font-semibold mr-1 mb-1">${day.tanggal}: ${formatRupiah(day.piutangHari)}</span>`)
+                        .join('');
+
                     const rincianHtml = d.trxList.map(t => {
                         const statusNote = t.tagihan === 0 && t.bayar > 0 
                             ? `<span class="text-emerald-600 font-semibold">(Bayar ${formatRupiah(t.bayar)})</span>`
@@ -2352,7 +2386,13 @@
                         <td class="p-3 text-center text-slate-400">${i+1}</td>
                         <td class="p-3 font-bold text-slate-800"><i class="fa-solid fa-user text-slate-400 mr-1"></i> ${d.pelanggan}</td>
                         <td class="p-3 text-center"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-bold text-[10px]">${d.trxList.length}x Trx</span></td>
-                        <td class="p-3 text-[11px] text-slate-700 whitespace-normal min-w-[260px]">${rincianHtml}</td>
+                        <td class="p-3 text-[11px] text-slate-700 whitespace-normal min-w-[260px]">
+                            <div class="mb-1.5 pb-1 border-b border-dashed border-slate-200">
+                                <span class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Akumulasi Piutang Per Hari:</span>
+                                ${harianListHtml}
+                            </div>
+                            ${rincianHtml}
+                        </td>
                         <td class="p-3 text-right font-mono text-slate-700">${formatRupiah(d.totalTagihan)}</td>
                         <td class="p-3 text-right font-mono text-emerald-600 font-semibold">${formatRupiah(d.totalBayar)}</td>
                         <td class="p-3 text-right font-mono font-extrabold text-rose-600 bg-rose-50/30">${formatRupiah(d.sisaPeriode)}</td>
@@ -2362,7 +2402,7 @@
 
                 tbody.innerHTML = rowsHtml + `
                     <tr class="bg-slate-100 font-bold border-t-2 border-slate-300">
-                        <td colspan="4" class="p-3 text-right uppercase text-[11px] text-slate-700">Total Keseluruhan (Periode Dipilih)</td>
+                        <td colspan="4" class="p-3 text-right uppercase text-[11px] text-slate-700">Total Akumulasi Piutang (Periode Dipilih)</td>
                         <td class="p-3 text-right font-mono text-slate-800">${formatRupiah(grandTagihan)}</td>
                         <td class="p-3 text-right font-mono text-emerald-700">${formatRupiah(grandBayar)}</td>
                         <td class="p-3 text-right font-mono font-extrabold text-rose-600 bg-rose-50">${formatRupiah(grandSisa)}</td>
